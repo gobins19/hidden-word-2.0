@@ -1,0 +1,104 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hidden Word"><meta name="theme-color" content="#1c1147">
+<style>html{background:#1c1147;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}body{margin:0}</style></head><body>
+<title>Hidden Word</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;600&display=swap">
+<style>
+/* une colonne type téléphone, le mot est la vedette */
+:root{--bg:#1c1147;--card:#2b1d66;--fg:#fff7e8;--mut:#bdb0ee;--hot:#ffd23f;--pink:#ff5d8f;--ink:#1c1147;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 'DM Sans',system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1,h2,.word{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+h1{font-size:2.6rem}h2{font-size:1.5rem}p{margin:0;color:var(--mut)}
+button,input,a.l{font:600 1rem 'DM Sans',system-ui,sans-serif;border-radius:12px;border:0;padding:13px 14px}
+button{background:var(--card);color:var(--fg);cursor:pointer}
+button.go{background:var(--hot);color:var(--ink);font-size:1.15rem}
+button[aria-pressed=true]{background:var(--pink);color:var(--ink)}
+button:disabled{opacity:.4}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input{background:var(--fg);color:var(--ink);flex:1;min-width:0}
+.row{display:flex;gap:8px}.row>button{flex:1}.row>.x{flex:0}
+.stage{background:var(--card);border-radius:24px;padding:26px 14px;text-align:center}
+.word{font-size:clamp(2.6rem,14vw,4rem);color:var(--hot);overflow-wrap:anywhere}
+.timer{font-size:2rem;font-weight:600;font-variant-numeric:tabular-nums}
+ul,ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+li{background:var(--card);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+a.l{color:var(--hot);padding:4px}
+li.first{background:var(--hot);color:var(--ink)}
+li small{color:var(--mut)}a.s{color:inherit}li>span:first-child{min-width:0}li>span:last-child{text-align:right;flex:none}li button{background:var(--bg)}
+</style>
+<main id="app"></main>
+<script>
+const W=[["fr", "Amour", ["L'Hymne à l'amour — Édith Piaf", "Quand on n'a que l'amour — Jacques Brel"]], ["fr", "Nuit", ["La nuit je mens — Alain Bashung", "Retiens la nuit — Johnny Hallyday"]], ["fr", "Soleil", ["Le soleil donne — Laurent Voulzy", "Le lundi au soleil — Claude François"]], ["fr", "Vie", ["La Vie en rose — Édith Piaf", "La vie ne m'apprend rien — Daniel Balavoine"]], ["fr", "Mer", ["La Mer — Charles Trenet", "La mer n'existe pas — Art Mengo"]], ["fr", "Danse", ["Alors on danse — Stromae", "La Dernière Danse — Indila"]], ["fr", "Fille", ["La Fille du père Noël — Jacques Dutronc", "Les Filles de mon pays — Enrico Macias"]], ["fr", "Rêve", ["Le Rêve bleu — Aladdin (version française)"]], ["fr", "Cœur", ["Cœur de loup — Philippe Lafontaine", "Mon cœur te dit je t'aime — Frédéric François"]], ["fr", "Femme", ["Femme libérée — Cookie Dingler", "Femme Like U — K. Maro"]], ["fr", "Monde", ["Tout le bonheur du monde — Sinsemilia", "Le Monde est stone — Fabienne Thibeault"]], ["fr", "Chanson", ["La Chanson des vieux amants — Jacques Brel", "La Chanson de Prévert — Serge Gainsbourg"]], ["fr", "Paris", ["Sous le ciel de Paris — Édith Piaf", "Il est cinq heures, Paris s'éveille — Jacques Dutronc"]], ["fr", "Ciel", ["Sous le ciel de Paris — Édith Piaf", "Le ciel, le soleil et la mer — François Deguelt"]], ["fr", "Temps", ["Le Temps des cerises — Yves Montand", "Avec le temps — Léo Ferré"]], ["fr", "Enfant", ["Les Enfants du Pirée — Dalida", "L'Enfant au tambour — Nana Mouskouri"]], ["fr", "Été", ["L'Été indien — Joe Dassin", "Un été de porcelaine — Mort Shuman"]], ["fr", "Maison", ["La Maison près de la fontaine — Nino Ferrer", "La Maison où j'ai grandi — Françoise Hardy"]], ["fr", "Route", ["Sur la route de Memphis — Eddy Mitchell", "Sur la route — Gérald De Palmas"]], ["fr", "Fleur", ["Le Pouvoir des fleurs — Laurent Voulzy"]], ["fr", "Homme", ["Un homme heureux — William Sheller", "L'Homme pressé — Noir Désir"]], ["en", "Love", ["All You Need Is Love — The Beatles", "I Will Always Love You — Whitney Houston"]], ["en", "Night", ["Night Fever — Bee Gees", "The Nights — Avicii"]], ["en", "Sun", ["Here Comes the Sun — The Beatles"]], ["en", "Fire", ["Set Fire to the Rain — Adele", "Girl on Fire — Alicia Keys"]], ["en", "Rain", ["Purple Rain — Prince", "Set Fire to the Rain — Adele"]], ["en", "Heart", ["My Heart Will Go On — Céline Dion", "Heart of Gold — Neil Young"]], ["en", "Dance", ["Dance Monkey — Tones and I", "I Wanna Dance with Somebody — Whitney Houston"]], ["en", "Girl", ["Girls Just Want to Have Fun — Cyndi Lauper", "Uptown Girl — Billy Joel"]], ["en", "Baby", ["Baby — Justin Bieber", "...Baby One More Time — Britney Spears"]], ["en", "World", ["We Are the World — USA for Africa", "What a Wonderful World — Louis Armstrong"]], ["en", "Time", ["Time After Time — Cyndi Lauper", "(I've Had) The Time of My Life — Bill Medley et Jennifer Warnes"]], ["en", "Sky", ["A Sky Full of Stars — Coldplay"]], ["en", "Home", ["Take Me Home, Country Roads — John Denver", "Home — Michael Bublé"]], ["en", "Life", ["It's My Life — Bon Jovi"]], ["en", "Money", ["Money, Money, Money — ABBA", "Money — Pink Floyd"]], ["en", "Dream", ["Sweet Dreams — Eurythmics", "Dream On — Aerosmith"]], ["en", "Summer", ["Summer of '69 — Bryan Adams", "Summertime Sadness — Lana Del Rey"]], ["en", "Happy", ["Happy — Pharrell Williams", "Happy Xmas (War Is Over) — John Lennon"]], ["en", "Boy", ["Boys Don't Cry — The Cure", "The Boy Is Mine — Brandy et Monica"]], ["en", "Star", ["Rockstar — Post Malone", "Counting Stars — OneRepublic"]]],N=10,KEY='chante-le-mot';
+let S={view:'setup',players:['',''],lang:'mix',round:0,deck:[],scores:[],win:[],show:false,hist:[]},tick=null,left=30;
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.view)S=v}catch(e){}
+const app=document.getElementById('app');
+const P={},au=new Audio();let playing='';
+au.onended=()=>{playing='';render()};
+const quiet=()=>{au.pause();playing=''};
+let n=0;
+function find(s){if(P[s]&&P[s]!=='err')return;P[s]='wait';
+ const cb='it'+(n++),sc=document.createElement('script');
+ const done=v=>{if(!window[cb])return;delete window[cb];sc.remove();clearTimeout(to);P[s]=v;render()};
+ const to=setTimeout(()=>done('err'),8000);
+ window[cb]=d=>{const r=(d.results||[]).find(x=>x.previewUrl);done(r||'none')};
+ sc.onerror=()=>done('err');
+ sc.src='https://itunes.apple.com/search?country=FR&media=music&entity=song&limit=5&callback='+cb+'&term='+encodeURIComponent(s.replace(' — ',' ').replace(/\(version française\)/,''));
+ document.head.appendChild(sc)}
+function prev(s){const r=P[s];
+ if(!r||r=='wait')return '<small>Recherche…</small>';
+ if(r=='none')return '<small>Pas d\'extrait</small>';
+ if(r=='err')return `<button data-a="retry" data-v="${esc(s)}">Réessayer</button>`;
+ return `<button data-a="play" data-v="${esc(s)}">${playing==s?'⏸ Pause':'▶ Extrait'}</button>`}
+const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const stop=()=>{clearInterval(tick);tick=null;left=30};
+function start(){S.players=S.players.map(p=>p.trim()).filter(Boolean);S.deck=mix(W.map((_,i)=>i).filter(i=>S.lang=='mix'||W[i][0]==S.lang));S.scores=S.players.map(()=>0);S.round=0;S.hist=[];S.win=[];S.show=false;S.view='game'}
+function render(){
+ let h='';
+ if(S.view=='setup'){
+  const n=S.players.filter(p=>p.trim()).length;
+  h=`<h1>Hidden Word 🎤</h1><p>Un mot tombe. Le premier qui chante un passage de chanson avec ce mot gagne le point.</p><h2>Joueurs</h2>`+
+  S.players.map((p,i)=>`<div class="row"><input id="p${i}" data-i="${i}" value="${esc(p)}" placeholder="Joueur ${i+1}" aria-label="Nom du joueur ${i+1}" maxlength="20">${S.players.length>2?`<button class="x" data-a="del" data-v="${i}" aria-label="Retirer">✕</button>`:''}</div>`).join('')+
+  `<button data-a="add">+ Ajouter un joueur</button><h2>Langue des mots</h2><div class="row">${[['fr','Français'],['en','Anglais'],['mix','Les deux']].map(([k,t])=>`<button data-a="lang" data-v="${k}" aria-pressed="${S.lang==k}">${t}</button>`).join('')}</div><button class="go" id="go" data-a="start" ${n<2?'disabled':''}>Lancer les 10 manches</button>`;
+ }else if(S.view=='game'){
+  const [l,w,songs]=W[S.deck[S.round]];
+  h=`<p>Manche ${S.round+1} sur ${N}</p><div class="stage"><p>${l=='fr'?'🇫🇷 Mot français':'🇬🇧 Mot anglais'}</p><div class="word">${w}</div></div>
+  <div class="row"><button data-a="timer"><span class="timer" id="t">${left}</span> s ${tick?'· arrêter':'· lancer le chrono'}</button></div>
+  <button data-a="show">${S.show?'Masquer':'Voir'} les propositions de chansons</button>`+
+  (S.show?`<ul>${songs.map(s=>`<li><span>${esc(s)}${P[s]&&P[s].trackName?`<br><small>Extrait : <a class="s" target="_blank" rel="noopener" href="${esc(P[s].trackViewUrl)}">${esc(P[s].trackName)} — ${esc(P[s].artistName)} (Apple Music)</a></small>`:''}</span><span>${prev(s)}<br><a class="l" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(s)}">YouTube</a></span></li>`).join('')}</ul>`:'')+
+  `<h2>Qui gagne le point ?</h2><p>Touche un ou plusieurs noms. Aucun nom si personne n'a trouvé.</p><div class="row" style="flex-wrap:wrap">${S.players.map((p,i)=>`<button data-a="win" data-v="${i}" aria-pressed="${S.win.includes(i)}">${esc(p)} · ${S.scores[i]}</button>`).join('')}</div>
+  <button class="go" data-a="next">${S.round==N-1?'Voir le classement':'Valider et manche suivante'}</button>
+  <div class="row"><button data-a="skip">Changer de mot</button>${S.round?'<button data-a="back">Manche précédente</button>':''}</div><button data-a="quit">${S.ask?'Confirmer : abandonner la partie':'Abandonner'}</button>`;
+ }else{
+  const r=S.players.map((p,i)=>[p,S.scores[i]]).sort((a,b)=>b[1]-a[1]);
+  const rank=s=>r.findIndex(x=>x[1]==s)+1;
+  const top=r.filter(x=>x[1]==r[0][1]);
+  h=`<h1>Classement 🏆</h1><p>${r[0][1]==0?'Aucun point marqué cette fois.':top.length>1?'Égalité en tête !':esc(r[0][0])+' remporte la partie !'}</p><ol>${r.map(([p,s])=>`<li class="${rank(s)==1&&s?'first':''}"><span>${rank(s)}. ${esc(p)}</span><strong>${s} pt${s>1?'s':''}</strong></li>`).join('')}</ol><button class="go" data-a="start">Revanche avec les mêmes joueurs</button><button data-a="home">Changer les joueurs</button>`;
+ }
+ app.innerHTML=h;save();
+ if(S.view=='game'&&S.show)W[S.deck[S.round]][2].forEach(s=>{if(!P[s])find(s)});
+}
+app.addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;S.players[i]=e.target.value;document.getElementById('go').disabled=S.players.filter(p=>p.trim()).length<2;save()});
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a!='quit')S.ask=false;
+ if(['show','next','skip','back','quit','home','start'].includes(a))quiet();
+ if(a=='play'){if(playing==v)quiet();else{playing=v;au.src=P[v].previewUrl;au.play().catch(()=>{playing='';render()})}}
+ if(a=='retry'){delete P[v];find(v)}
+ if(a=='add')S.players.push('');
+ if(a=='del')S.players.splice(+v,1);
+ if(a=='lang')S.lang=v;
+ if(a=='start'){stop();start();scrollTo(0,0)}
+ if(a=='show')S.show=!S.show;
+ if(a=='win'){const i=+v;S.win=S.win.includes(i)?S.win.filter(x=>x!=i):[...S.win,i]}
+ if(a=='skip'&&S.deck.length>N-S.round){S.deck.splice(S.round,1);S.show=false;S.win=[];stop()}
+ if(a=='next'){S.win.forEach(i=>S.scores[i]++);S.hist.push(S.win);S.win=[];S.show=false;stop();if(++S.round==N)S.view='end';scrollTo(0,0)}
+ if(a=='back'){S.round--;S.win=S.hist.pop();S.win.forEach(i=>S.scores[i]--);S.show=false;stop()}
+ if(a=='quit'){if(S.ask){S.view='setup';S.ask=false;stop()}else S.ask=true}
+ if(a=='home'){S.view='setup'}
+ if(a=='timer'){if(tick)stop();else{left=30;tick=setInterval(()=>{left--;if(left<=0){clearInterval(tick);tick=null;left=0}render()},1000)}}
+ render()});
+render();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
